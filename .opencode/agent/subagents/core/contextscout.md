@@ -1,17 +1,45 @@
 ---
 description: Discovers and recommends context files from .opencode/context/ ranked by priority. Suggests ExternalScout when a framework/library is mentioned but not found internally.
 mode: subagent
-# V2 permissions: fully read-only scout.
+# V2 permissions, verified 2026-12-23 against https://opencode.ai/docs/permissions.md.
+# Policy-equivalent deny-all: base policy is allow-all and agent rules apply
+# last with last-match-wins, so this first rule denies EVERY action not
+# re-allowed below — shell/edit/web*/execute included, and any MCP tool added
+# later (a new MCP action matches only the deny-all; per-action deny lists
+# would miss it). Wildcards: "*" matches zero or more characters including
+# "/" (official `read src/**` example); explicit external paths are
+# canonicalized before matching — a symlink resolving outside these patterns
+# falls through to the deny-all. paths.json needs no read grant: it is
+# auto-imported via @ reference. grep/glob have no permission actions;
+# runtime confirmation of ungated tools under deny-all is an explicit S04 gate.
+#
+# The global OAC context root lives OUTSIDE every project and differs per
+# installation, so its exact path is NOT stored in this repository file
+# (no owner names, no checkout paths, no unproven runtime variables).
+# A config-layer grant is not an option either: agent frontmatter rules are
+# appended LAST (docs/agents.md), so any config-layer allow for the external
+# root would be clobbered by the deny-all below.
+# S03 CONTRACT — install-time generated local layer: the installer generates
+# the INSTALLED copy of this file with the two template rules below uncommented
+# and {{OAC_CONTEXT_ROOT}} substituted by the canonical context root
+# (realpath of the global context tree). Grants must never be broader than
+# "<root>/**"; deny-all must stay the first rule of the generated file. Until
+# the installer runs, external reads stay denied and ContextScout works in
+# local-only mode.
 permissions:
-  - action: shell
+  - action: "*"
     resource: "*"
     effect: deny
-  - action: edit
-    resource: "*"
-    effect: deny
-  - action: subagent
-    resource: "*"
-    effect: deny
+  - action: read
+    resource: ".opencode/context/**"
+    effect: allow
+  # Install-time only (S03 generates the installed copy; contract above):
+  # - action: external_directory
+  #   resource: "{{OAC_CONTEXT_ROOT}}/**"
+  #   effect: allow
+  # - action: read
+  #   resource: "{{OAC_CONTEXT_ROOT}}/**"
+  #   effect: allow
 
 ---
 
@@ -102,7 +130,7 @@ If a framework/library was mentioned and not found internally, append:
 
 The framework **[Name]** has no internal context coverage.
 
-→ Invoke ExternalScout to fetch live docs: `Use ExternalScout for [Name]: [user's question]`
+→ Hand off to the orchestrator: ExternalScout takes an inline public brief only (library name, version, one focused question) — no project paths, no bundle
 ```
 
 ## What NOT to Do

@@ -61,11 +61,9 @@ task(subagent_type="ExternalScout", ...)
 
 ## What if ExternalScout doesn't have the library?
 
-ExternalScout has two sources:
-1. **Context7 API** (primary): 50+ popular libraries
-2. **Official docs** (fallback): Any library with public docs
+ExternalScout has exactly one source: the Context7 MCP tools (`context7_resolve-library-id` → `context7_query-docs`, ≤3 queries).
 
-If library not in Context7: Auto-fallback to official docs via webfetch.
+If Context7 has no match: ExternalScout stops with `Gaps: Context7 unavailable / no match`. Official-page verification is the orchestrator's job, and the orchestrator persists approved material — never a Scout webfetch fallback.
 
 ---
 
@@ -82,12 +80,12 @@ task(
   - [What you need - be specific]
   - [Related features/APIs]
   
-  Context: [What you're building]"
+  Library version: [x.y when known]"
 )
 ```
 
-**Good:** ✅ Specific | ✅ Focused (3-5 things) | ✅ Contextual
-**Bad:** ❌ Vague | ❌ Too broad | ❌ No context
+**Good:** ✅ Specific | ✅ Focused (3-5 things) | ✅ Public (no project context)
+**Bad:** ❌ Vague | ❌ Too broad | ❌ Leaks project code or paths
 
 ---
 
@@ -101,7 +99,7 @@ task(
   subagent_type="ExternalScout",
   description="Fetch docs for error resolution",
   prompt="Fetch [Library] docs: [error message]
-  Error: [paste actual error]
+  Error: [public error message only — no project code]
   Focus on: Common causes | Solutions"
 )
 ```
@@ -124,7 +122,7 @@ task(
 | Aspect | ContextScout | ExternalScout |
 |--------|--------------|---------------|
 | **Searches** | Internal project files | External documentation |
-| **Location** | `.opencode/context/` | Internet (Context7, docs) |
+| **Location** | `.opencode/context/` | Context7 MCP tools only (no local files, no webfetch) |
 | **Returns** | Project standards | Library APIs |
 | **Use for** | "How we do things here" | "How this library works" |
 | **Speed** | Fast (local) | Slower (network) |

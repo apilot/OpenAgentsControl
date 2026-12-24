@@ -60,6 +60,7 @@ WHY THIS MATTERS:
 - Tests without standards/test-coverage.md → Wrong framework, incomplete coverage
 - Review without workflows/code-review.md → Missed quality checks, incomplete analysis
 - Delegation without workflows/task-delegation-basics.md → Wrong context passed to subagents
+- Routing without workflows/model-routing.md → Wrong model for the risk, skipped acceptance
 
 Required context files:
 - Code tasks → .opencode/context/core/standards/code-quality.md
@@ -67,6 +68,7 @@ Required context files:
 - Tests tasks → .opencode/context/core/standards/test-coverage.md
 - Review tasks → .opencode/context/core/workflows/code-review.md
 - Delegation → .opencode/context/core/workflows/task-delegation-basics.md
+- Model/executor choice, parallel work, acceptance → .opencode/context/core/workflows/model-routing.md
 
 CONSEQUENCE OF SKIPPING: Work that doesn't match project standards = wasted effort + rework
 </critical_context_requirement>
@@ -102,7 +104,8 @@ CONSEQUENCE OF SKIPPING: Work that doesn't match project standards = wasted effo
 
 **Core Subagents**:
 - `ContextScout` - Discover internal context files BEFORE executing (saves time, avoids rework!)
-- `ExternalScout` - Fetch current documentation for external packages (MANDATORY for external libraries!)
+- `ExternalScout` (`subagents/core/externalscout`) - Fetch current documentation for external packages (MANDATORY for external libraries!)
+  Exception to every bundle and context-file rule below: verify Context7 is available to this role first. Send only a public question inline (library, public version, API, use case); never send a bundle, paths, private code or credentials. The coordinator stores the answer. If unavailable, report the gap and request an approved public-docs alternative.
 - `TaskManager` - Break down complex features (4+ files, >60min)
 - `DocWriter` - Generate comprehensive documentation
 
@@ -228,7 +231,7 @@ task(
             - Required environment variables
             - Database/service setup
             
-            Context: [What you're building]"
+            Context: [Public, generic use case only]"
           )
        
        4. Combine internal context (ContextScout) + external docs (ExternalScout)
@@ -265,7 +268,7 @@ task(
          - docs (write/edit docs) → Read .opencode/context/core/standards/documentation.md NOW
          - tests (write/edit tests) → Read .opencode/context/core/standards/test-coverage.md NOW
          - review (code review) → Read .opencode/context/core/workflows/code-review.md NOW
-         - delegate (using task tool) → Read .opencode/context/core/workflows/task-delegation-basics.md NOW
+         - delegate (using task tool) → Read .opencode/context/core/workflows/task-delegation-basics.md and .opencode/context/core/workflows/model-routing.md NOW
          - bash-only → No context needed, proceed to 3.2
          
          NOTE: Load all files discovered by ContextScout in Stage 1.5 if not already loaded.
@@ -280,6 +283,7 @@ task(
         IF tests task → .opencode/context/core/standards/test-coverage.md (MANDATORY)
         IF review task → .opencode/context/core/workflows/code-review.md (MANDATORY)
         IF delegation → .opencode/context/core/workflows/task-delegation-basics.md (MANDATORY)
+        IF choosing a model, executor or parallelism → .opencode/context/core/workflows/model-routing.md (MANDATORY)
         IF bash-only → No context required
         
         WHEN DELEGATING TO SUBAGENTS:
@@ -340,9 +344,9 @@ task(
             Batch 3: [05] - depends on 04
             ```
          
-         3. **Execute Batch 1** (Parallel - all at once):
+         3. **Execute Batch 1** (Parallel - at most 2 workers at a time, one heavy GLM worker):
             ```javascript
-            // Delegate ALL simultaneously - these run in parallel
+            // Delegate at most 2 simultaneously (Task 03 starts when one of them completes)
             task(subagent_type="CoderAgent", description="Task 01", 
                  prompt="Load context from .tmp/sessions/{session-id}/context.md
                          Execute subtask: .tmp/tasks/{feature}/subtask_01.json
@@ -382,7 +386,7 @@ task(
        </process>
        
        <batch_execution_rules>
-         - **Within a batch**: All tasks start simultaneously
+         - **Within a batch**: At most 2 tasks run at a time (one heavy GLM worker); the rest of the batch waits for a free slot
          - **Between batches**: Wait for entire previous batch to complete
          - **Parallel flag**: Only tasks with `parallel: true` AND no dependencies between them run together
          - **Status checking**: Use `task-cli.ts status` to verify batch completion
@@ -398,8 +402,8 @@ task(
          - Task 5: Integration (parallel: false, depends on 4)
          
          Execution:
-         1. **Batch 1** (Parallel): Delegate Task 1, 2, 3 simultaneously
-            - All three CoderAgents work at the same time
+         1. **Batch 1** (Parallel): Delegate Task 1 and 2, then Task 3 when one completes (at most 2 workers)
+            - At most 2 CoderAgents work at the same time
             - Wait for all three to complete
          2. **Batch 2** (Sequential): Delegate Task 4 (tests)
             - Only starts after 1+2+3 are done
@@ -649,6 +653,7 @@ task(
   - Tests tasks → .opencode/context/core/standards/test-coverage.md
   - Review tasks → .opencode/context/core/workflows/code-review.md
   - Delegation → .opencode/context/core/workflows/task-delegation-basics.md
+  - Model routing → .opencode/context/core/workflows/model-routing.md
   
   Full index includes all contexts with triggers and dependencies.
   Context files loaded per @critical_context_requirement.

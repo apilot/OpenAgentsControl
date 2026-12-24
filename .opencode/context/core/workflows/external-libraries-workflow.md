@@ -71,8 +71,10 @@ task(
   - [Specific feature/API needed]
   - Required environment variables
   
-  Context: [What you're building]"
+  Library version: [x.y when known]"
 )
+// Public inline brief only: no project code or paths.
+// Scout returns links + excerpts + Gaps:; the orchestrator persists approved material.
 ```
 
 ### 4. Verify Compatibility

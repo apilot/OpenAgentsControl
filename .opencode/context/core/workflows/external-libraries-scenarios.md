@@ -12,7 +12,7 @@
 **Process:**
 1. Check install scripts: `ls scripts/install/`
 2. Identify packages: Next.js, Drizzle ORM, Better Auth
-3. ExternalScout for each package
+3. ExternalScout for each package (public inline brief → links + excerpts + Gaps:; the orchestrator persists approved material)
 4. Check requirements: PostgreSQL? Env vars?
 5. Verify version compatibility
 6. Implement following current docs
@@ -25,8 +25,7 @@ task(
   subagent_type="ExternalScout",
   description="Fetch Drizzle PostgreSQL setup",
   prompt="Fetch Drizzle ORM docs: PostgreSQL setup w/ modular schemas
-  Focus on: Installation | DB connection | Schema patterns | Migrations
-  Context: Next.js commerce site w/ PostgreSQL"
+  Focus on: Installation | DB connection | Schema patterns | Migrations"
 )
 
 // Next.js App Router
@@ -34,8 +33,7 @@ task(
   subagent_type="ExternalScout",
   description="Fetch Next.js App Router docs",
   prompt="Fetch Next.js docs: App Router w/ Server Actions
-  Focus on: Installation | Directory structure | Server Actions
-  Context: Commerce site w/ order processing"
+  Focus on: Installation | Directory structure | Server Actions"
 )
 ```
 
@@ -100,8 +98,7 @@ task(
   subagent_type="ExternalScout",
   description="Fetch Better Auth + Next.js docs",
   prompt="Fetch Better Auth docs: Next.js App Router integration
-  Focus on: Installation | App Router setup | Drizzle adapter | Session mgmt
-  Context: Adding auth to Next.js commerce w/ Drizzle ORM"
+  Focus on: Installation | App Router setup | Drizzle adapter | Session mgmt"
 )
 // Returns: Installation | Integration patterns | Working examples
 

@@ -132,7 +132,7 @@ Valid keys: `name`, `description`, `mode`, `temperature`, `model`, `maxSteps`, `
 
 ### Core Concepts
 - [Agent Metadata System](../core-concepts/agent-metadata.md) - Centralized metadata management
-- [Agents](../core-concepts/AGENTS.md) - Agent system overview
+- [Agents](../core-concepts/agents.md) - Agent system overview
 - [Categories](../core-concepts/categories.md) - Agent categorization
 
 ### Guides

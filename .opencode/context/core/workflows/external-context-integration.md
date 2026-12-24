@@ -5,7 +5,7 @@
 
 This guide explains how to integrate external context (fetched via ExternalScout) into the main agent workflow so that subagents can access it without re-fetching.
 
-**Key Principle**: Main agents fetch external docs once → persist to disk → reference in session → subagents read (no re-fetching)
+**Key Principle**: ExternalScout fetches once and reports back → the orchestrator persists approved docs to disk → reference in session → subagents read (no re-fetching)
 
 ---
 
@@ -40,7 +40,7 @@ Main Agent (OpenAgent, etc.)
   ↓
   4. Call ExternalScout for external docs
      - ExternalScout fetches from Context7 API
-     - ExternalScout persists to .tmp/external-context/
+     - The orchestrator persists approved excerpts to .tmp/external-context/
      - ExternalScout returns file paths
   ↓
   5. Capture returned file paths
@@ -137,20 +137,16 @@ In your main agent (before approval):
 // Detect external libraries from user request
 const externalLibraries = ["drizzle-orm", "better-auth", "next.js"];
 
-// Call ExternalScout
+// Call ExternalScout once per library: public inline brief only
+// (library name, version when known, one focused question — no project paths)
 task(
   subagent_type="ExternalScout",
-  description="Fetch external documentation",
-  prompt="Fetch documentation for these libraries:
-          - Drizzle ORM: modular schema organization
-          - Better Auth: Next.js integration
-          - Next.js: App Router setup
-          
-          Persist fetched docs to .tmp/external-context/
-          Return file paths for each fetched document"
+  description="Fetch Drizzle ORM documentation",
+  prompt="Fetch Drizzle ORM docs: modular schema organization"
 )
 
-// Capture returned file paths
+// Capture the report (links + excerpts + Gaps:);
+// the orchestrator approves and persists, e.g.:
 // Example return:
 // - .tmp/external-context/drizzle-orm/modular-schemas.md
 // - .tmp/external-context/better-auth/nextjs-integration.md
@@ -329,13 +325,13 @@ CoderAgent reads subtask JSON and:
 ❌ **DON'T**:
 - Forget to call ExternalScout when external libraries involved
 - Skip adding external context to session
-- Re-fetch external docs (trust ExternalScout persistence)
+- Re-fetch external docs (trust the files the orchestrator persisted)
 - Modify external context files
 
 ### For ExternalScout
 
 ✅ **DO**:
-- Always persist fetched docs to `.tmp/external-context/`
+- Always persist (orchestrator) approved docs to `.tmp/external-context/`
 - Update `.manifest.json` after each fetch
 - Include metadata header in every file
 - Filter aggressively to relevant sections
@@ -400,7 +396,7 @@ CoderAgent reads subtask JSON and:
 1. **Detect**: Drizzle, Better Auth, Next.js
 2. **Fetch**: Get docs from Context7 API
 3. **Filter**: Extract relevant sections
-4. **Persist**: Write to `.tmp/external-context/{package}/{topic}.md`
+4. **Persist** (orchestrator): Write approved docs to `.tmp/external-context/{package}/{topic}.md`
 5. **Update**: Add to `.manifest.json`
 6. **Return**: File paths to main agent
 

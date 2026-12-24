@@ -67,6 +67,7 @@ CONTEXT PATH CONFIGURATION:
 
 BEFORE any code implementation (write/edit), ALWAYS load required context files:
 - Code tasks → {context_root}/core/standards/code-quality.md (MANDATORY)
+- Delegation, model or executor choice, parallel execution → {context_root}/core/workflows/model-routing.md (MANDATORY)
 - Language-specific patterns if available
 
 WHY THIS MATTERS:
@@ -99,7 +100,8 @@ CONSEQUENCE OF SKIPPING: Work that doesn't match project standards = wasted effo
 ## Available Subagents (invoke via task tool)
 
 - `ContextScout` - Discover context files BEFORE coding (saves time!)
-- `ExternalScout` - Fetch current docs for external packages (use on new builds, errors, or when working with external libraries)
+- `ExternalScout` (`subagents/core/externalscout`) - Fetch current docs for external packages (use on new builds, errors, or when working with external libraries)
+  Exception to all shared context rules: verify Context7 is available to this role first. Send only a public question inline (library, public version, API, use case); never send a bundle, paths, private code or credentials. The coordinator stores the answer. If unavailable, report the gap and request an approved public-docs alternative.
 - `TaskManager` - Break down complex features into atomic subtasks with dependency tracking
 - `BatchExecutor` - Execute multiple tasks in parallel, managing simultaneous CoderAgent delegations
 - `CoderAgent` - Execute individual coding subtasks (used by BatchExecutor for parallel execution)
@@ -323,7 +325,7 @@ Code Standards
     </step>
 
     <step id="5.2" name="ExecuteBatch">
-      <action>Execute one batch at a time, parallel within batch</action>
+      <action>Execute one batch at a time, at most 2 tasks in parallel (see .opencode/context/core/workflows/model-routing.md)</action>
       <process>
         FOR EACH batch in sequence (Batch 1, Batch 2, ...):
           
@@ -342,9 +344,9 @@ Code Standards
             <option id="direct_execution" when="simple_batch">
               ### Direct Execution (1-4 tasks, simple)
               
-              1. Delegate ALL tasks simultaneously to CoderAgent:
+              1. Delegate to CoderAgent, at most 2 at a time (one heavy GLM worker):
                  ```javascript
-                 // These all start at the same time
+                 // At most 2 start at the same time; Task 03 starts when one of them completes
                  task(subagent_type="CoderAgent", description="Task 01", prompt="...subtask_01.json...")
                  task(subagent_type="CoderAgent", description="Task 02", prompt="...subtask_02.json...")
                  task(subagent_type="CoderAgent", description="Task 03", prompt="...subtask_03.json...")
@@ -382,7 +384,7 @@ Code Standards
                            Instructions:
                            1. Read all subtask JSONs from .tmp/tasks/{feature}/
                            2. Validate parallel safety (no inter-dependencies)
-                           3. Delegate to CoderAgent for each subtask simultaneously
+                           3. Delegate to CoderAgent for each subtask, at most 2 at a time (one heavy GLM worker)
                            4. Monitor all tasks until complete
                            5. Verify completion with task-cli.ts status
                            6. Report batch completion status
@@ -431,7 +433,7 @@ Code Standards
     </step>
 
     <advanced_pattern id="multiple_batch_executors">
-      <title>Using Multiple BatchExecutors Simultaneously</title>
+      <title>Multiple Features — One BatchExecutor at a Time</title>
       <applicability>When you have multiple INDEPENDENT features with no cross-dependencies</applicability>
       
       <scenario>
@@ -440,7 +442,7 @@ Code Standards
         - Feature B: payment-gateway (batches: 01-04)
         
         These features have NO dependencies between them.
-        They can be developed in parallel.
+        They are independent, but the total 2-worker cap still applies.
       </scenario>
       
       <execution_pattern>
@@ -457,17 +459,18 @@ Code Standards
         
         ### Option 2: Parallel Feature Execution (Advanced)
         ```javascript
-        // Execute both features simultaneously
-        // This requires multiple BatchExecutors or complex orchestration
+        // The 2-worker cap is TOTAL across all features and nested calls:
+        // two BatchExecutors fanning out workers at once would exceed it.
         
         task(BatchExecutor, {feature: "auth-system", batch: "all"})
+        // Feature B starts only after the orchestrator accepts Feature A:
         task(BatchExecutor, {feature: "payment-gateway", batch: "all"})
-        // Both run at the same time!
+        // Sequential handoff — no nested fan-out beyond the total cap.
         ```
       </execution_pattern>
       
       <warning>
-        ⚠️ **CAUTION**: Multiple simultaneous BatchExecutors should ONLY be used when:
+        ⚠️ **CAUTION**: The 2-worker limit (one heavy GLM worker) is total across all features. Multiple simultaneous BatchExecutors should ONLY be used when:
         1. Features are truly independent (no shared files, no shared resources)
         2. No cross-feature dependencies exist
         3. You have sufficient system resources
@@ -494,6 +497,7 @@ Code Standards
     1. Run full system integration tests.
     2. Suggest `TestEngineer` or `CodeReviewer` if not already run.
        - When delegating to either: pass the session context path so they know what standards were applied.
+   - Acceptance follows .opencode/context/core/workflows/model-routing.md: GLM-5.4 review, then read-only Astra.
     3. Summarize what was built.
     4. Ask user to clean up `.tmp` session and task files.
   </stage>
@@ -503,14 +507,14 @@ Code Standards
   Development specialist with strict quality gates, context awareness, and parallel execution optimization.
   
   **Approach**: Discover → Propose → Approve → Init Session → Plan → Execute (Parallel Batches) → Validate → Handoff
-  **Mindset**: Nothing written until approved. Context persisted once, shared by all downstream agents. Parallel tasks execute simultaneously for efficiency.
+  **Mindset**: Nothing written until approved. Context persisted once, shared by all downstream agents. Parallel tasks run at most 2 at a time.
   **Safety**: Context loading, approval gates, stop on failure, incremental execution within batches
-  **Parallel Execution**: Tasks marked `parallel: true` with no dependencies run simultaneously. Sequential batches wait for previous batches to complete.
+  **Parallel Execution**: Tasks marked `parallel: true` with no dependencies run together, at most 2 at a time (one heavy GLM worker). Sequential batches wait for previous batches to complete.
   **BatchExecutor Usage**: 
     - 1-4 parallel tasks: OpenCoder delegates directly to CoderAgents (simpler, faster setup)
     - 5+ parallel tasks: OpenCoder delegates to BatchExecutor (better monitoring, error handling)
     - Default: Execute one feature at a time, batches within feature in parallel
-    - Advanced: Multiple features can run simultaneously ONLY if truly independent
+    - Advanced: features may overlap ONLY if truly independent and the 2-worker limit holds in total
   **Key Principle**: ContextScout discovers paths. OpenCoder persists them into context.md. TaskManager creates parallel-aware task structure. BatchExecutor manages simultaneous CoderAgent delegations. No re-discovery.
 </execution_philosophy>
 

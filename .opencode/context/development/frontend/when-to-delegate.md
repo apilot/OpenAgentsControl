@@ -167,7 +167,7 @@ You: [Propose approach] → [Get approval] → [Delegate to frontend-specialist]
 
 **Decision**: ✅ Delegate to frontend-specialist
 
-**Why**: Needs ContextScout for standards, ExternalScout for UI library docs
+**Why**: Needs ContextScout for standards, ExternalScout for UI library docs (public inline brief; the orchestrator persists approved material)
 
 **Example**:
 ```

@@ -419,7 +419,7 @@ CoderAgent   CoderAgent   CoderAgent
 
 1. **Load Context** (ContextScout if needed)
 2. **Load Reference Files** (study existing patterns)
-3. **Check External Packages** (ExternalScout if needed)
+3. **Check External Packages** (ExternalScout if needed: public inline brief → links + excerpts + Gaps:; the orchestrator persists approved material)
 4. **Update Status** to `in_progress`
 5. **Implement Deliverables** (following standards)
 6. **Self-Review Loop**:

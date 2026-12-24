@@ -60,8 +60,8 @@ Project files relevant to the task — NOT standards.
 - {e.g. src/existing-module.ts}
 
 ## External Context Fetched
-Live docs fetched via ExternalScout. Read-only cache.
-- `.tmp/external-context/{package}/{topic}.md` — {description}
+ExternalScout returns links and excerpts in its report; the orchestrator persists approved material itself (optionally into `.tmp/external-context/`). ExternalScout writes nothing.
+- `.tmp/external-context/{package}/{topic}.md` — {description} (created by the orchestrator after approving the Scout report)
 
 ## Components
 - {Component 1} — {what it does}
@@ -85,7 +85,8 @@ Live docs fetched via ExternalScout. Read-only cache.
 
 **Step 1-3: Discover, Propose, Approve** (before any writes)
 - Call ContextScout, capture paths
-- Call ExternalScout if external libraries involved
+- Call ExternalScout with an inline public brief only: library name, version when known, one focused question, allowed source scope. Do not pass the shared bundle or project paths
+- If Context7 is unavailable, ExternalScout stops with `Gaps:`; official-page verification is done by the orchestrator (or a separate read-only role with browser access) — never by ExternalScout itself
 - Show user lightweight summary, wait for approval
 
 **Step 4: Init Session** (first writes, after approval)
@@ -114,7 +115,7 @@ task(
 |-------|----------|---------|
 | `context_files` | **Standards only** | `.opencode/context/core/standards/code-quality.md` |
 | `reference_files` | **Source material only** | `src/auth/service.ts` |
-| `external_context` | **External docs only** (read-only) | `.tmp/external-context/drizzle/schemas.md` |
+| `external_context` | **External docs summary returned in the Scout report** (links + excerpts); a file path appears only if the orchestrator saved it after approval | `.tmp/external-context/drizzle/schemas.md` (orchestrator-created) |
 
 **Never mix them.** Standards vs source material vs external docs.
 

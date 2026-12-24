@@ -1,0 +1,16 @@
+{
+  "snapshot": "2026-12-23",
+  "source": "OpenCode V2 model catalog (tools.opencode.models, providers openai and zai-coding-plan, chat models). Names and variants only: account access, cost and real execution of the variants are not verified by this snapshot.",
+  "chat": {
+    "zai-coding-plan/glm-5.4": ["low", "high", "max"],
+    "zai-coding-plan/glm-5.3-flash": ["low", "high", "max"],
+    "openai/gpt-6.3-astra": ["low", "medium", "high", "xhigh", "max", "persistent"],
+    "openai/gpt-6.2-sol": ["low", "medium", "high", "xhigh", "max"],
+    "openai/gpt-6.1-terra": ["none", "low", "medium", "high", "xhigh", "max"],
+    "openai/gpt-6-luna": ["none", "low", "medium", "high", "xhigh", "max"]
+  },
+  "image_input": {
+    "note": "The saved catalog data lists names and variants only; it has no input-modality field. unconfirmed means: not confirmed by the saved data. No vision probe was run.",
+    "zai-coding-plan/glm-5.3-flash": "unconfirmed"
+  }
+}

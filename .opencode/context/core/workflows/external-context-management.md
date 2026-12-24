@@ -3,9 +3,9 @@
 
 ## Overview
 
-External context is live documentation fetched from external libraries and frameworks (via Context7 API or official docs). Instead of re-fetching on every task, we **persist external context** to `.tmp/external-context/` so main agents can pass it to subagents.
+External context is live documentation fetched from external libraries and frameworks via the Context7 MCP tools. Instead of re-fetching on every task, the orchestrator **persists approved external context** to `.tmp/external-context/` so main agents can pass it to subagents.
 
-**Key Principle**: ExternalScout fetches once → persists to disk → main agents reference → subagents read (no re-fetching)
+**Key Principle**: ExternalScout fetches once and reports links + excerpts → the orchestrator persists approved material to disk → main agents reference → subagents read (no re-fetching)
 
 ---
 
@@ -138,22 +138,22 @@ Main Agent (e.g., OpenAgent)
   Calls: ExternalScout to fetch live docs
 ```
 
-### Stage 2: ExternalScout Fetches & Persists
+### Stage 2: ExternalScout Reports; the Orchestrator Persists
 
 ```
 ExternalScout
   ↓
   1. Detects libraries: Drizzle, Better Auth, Next.js
   ↓
-  2. Fetches from Context7 API (primary) or official docs (fallback)
+  2. Fetches from the Context7 MCP tools only (resolve-library-id → query-docs, ≤3 queries)
   ↓
   3. Filters to relevant sections
   ↓
-  4. Persists to .tmp/external-context/{package-name}/{topic}.md
+  4. Returns links + excerpts + Gaps: to the orchestrator
   ↓
-  5. Updates .manifest.json
+  5. The orchestrator approves, persists to .tmp/external-context/{package-name}/{topic}.md and updates .manifest.json
   ↓
-  Returns: File paths + formatted documentation
+  Returns: Library ID + docs version + links + excerpts + Gaps:
 ```
 
 ### Stage 3: Main Agent References in Session Context
@@ -288,11 +288,11 @@ After deleting external context files, update `.manifest.json`:
 2. **Capture returned file paths** from ExternalScout
 3. **Add to session context** in "## External Context Fetched" section
 4. **Pass session path to subagents** so they know where to find external docs
-5. **Don't re-fetch** — trust that ExternalScout persisted correctly
+5. **Don't re-fetch** — trust the files the orchestrator persisted
 
 ### For ExternalScout
 
-1. **Always persist** fetched documentation to `.tmp/external-context/`
+1. **Always persist** (orchestrator) approved documentation to `.tmp/external-context/`
 2. **Update manifest** after each fetch
 3. **Include metadata header** in every file (source, library, package, topic, fetched timestamp)
 4. **Filter aggressively** — only include relevant sections
@@ -322,7 +322,7 @@ After deleting external context files, update `.manifest.json`:
    - better-auth/nextjs-integration.md
    - better-auth/drizzle-adapter.md
    - next.js/app-router-setup.md
-4. ExternalScout persists all files to .tmp/external-context/
+4. The orchestrator persists all approved files to .tmp/external-context/
 5. Main agent creates session with "## External Context Fetched" section
 6. Main agent delegates to TaskManager with session path
 7. TaskManager reads external context, creates subtasks
@@ -355,7 +355,7 @@ After deleting external context files, update `.manifest.json`:
    - tanstack-query/server-components.md
    - tanstack-query/prefetching.md
    - next.js/server-components.md
-4. ExternalScout persists to .tmp/external-context/
+4. The orchestrator persists approved files to .tmp/external-context/
 5. Main agent creates session with external context references
 6. Subagents read and implement using external docs
 ```
@@ -372,7 +372,7 @@ After deleting external context files, update `.manifest.json`:
 1. Check that ExternalScout ran successfully
 2. Verify file path in session context matches actual file location
 3. Check `.manifest.json` to see what's cached
-4. If missing, re-run ExternalScout to fetch and persist
+4. If missing, re-run ExternalScout; the orchestrator persists the new report
 
 ### Stale External Context
 
@@ -400,7 +400,7 @@ After deleting external context files, update `.manifest.json`:
 
 ## References
 
-- **ExternalScout**: `.opencode/agent/subagents/core/externalscout.md` — Fetches and persists external docs
+- **ExternalScout**: `.opencode/agent/subagents/core/externalscout.md` — Context7-only fetch; reports links + excerpts + Gaps:; writes nothing
 - **Task Delegation**: `.opencode/context/core/workflows/task-delegation-basics.md` — How to reference external context in sessions
 - **Session Management**: `.opencode/context/core/workflows/session-management.md` — Session lifecycle
 - **Library Registry**: `.opencode/skills/context7/library-registry.md` — Supported libraries and query patterns

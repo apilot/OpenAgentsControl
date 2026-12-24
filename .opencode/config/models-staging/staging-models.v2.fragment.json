@@ -1,0 +1,28 @@
+{
+  "agents": {
+    "core/openagent": { "model": "zai-coding-plan/glm-5.4#high" },
+    "core/opencoder": { "model": "zai-coding-plan/glm-5.3-flash#high" },
+    "subagents/core/contextscout": { "model": "zai-coding-plan/glm-5.3-flash#low" },
+    "subagents/core/externalscout": { "model": "zai-coding-plan/glm-5.3-flash#low" },
+    "subagents/code/coder-agent": { "model": "zai-coding-plan/glm-5.3-flash#high" },
+    "subagents/code/test-engineer": { "model": "zai-coding-plan/glm-5.3-flash#high" },
+    "subagents/code/build-agent": { "model": "zai-coding-plan/glm-5.3-flash#high" },
+    "subagents/core/documentation": { "model": "zai-coding-plan/glm-5.3-flash#high" },
+    "subagents/development/frontend-specialist": { "model": "zai-coding-plan/glm-5.3-flash#high" },
+    "subagents/development/devops-specialist": { "model": "zai-coding-plan/glm-5.3-flash#high" },
+    "subagents/utils/image-specialist": { "model": "zai-coding-plan/glm-5.3-flash#high" },
+    "subagents/core/task-manager": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/core/stage-orchestrator": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/planning/architecture-analyzer": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/planning/adr-manager": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/planning/contract-manager": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/planning/prioritization-engine": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/planning/story-mapper": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/system-builder/agent-generator": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/system-builder/command-creator": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/system-builder/context-organizer": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/system-builder/domain-analyzer": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/system-builder/workflow-designer": { "model": "zai-coding-plan/glm-5.4#high" },
+    "subagents/code/reviewer": { "model": "zai-coding-plan/glm-5.4#high" }
+  }
+}
