@@ -4,6 +4,10 @@
 # OpenAgents Control Updater
 # Updates existing OpenCode components to latest versions
 #
+# WARNING: this script overwrites installed files in place. If the
+# installation directory is symlinked to a local clone, update the
+# clone instead (git pull) — do not run this script on the symlinked path.
+#
 # Compatible with:
 # - macOS (bash 3.2+)
 # - Linux (bash 3.2+)
@@ -49,7 +53,7 @@ else
 fi
 
 BRANCH="${OPENCODE_BRANCH:-main}"
-REPO_URL="https://raw.githubusercontent.com/darrenhinde/OpenAgentsControl/${BRANCH}"
+REPO_URL="https://raw.githubusercontent.com/apilot/OpenAgentsControl/${BRANCH}"
 
 # CLI argument for custom install dir (overrides env var)
 CUSTOM_INSTALL_DIR=""
@@ -95,6 +99,11 @@ print_usage() {
     echo "Environment variables:"
     echo "  OPENCODE_INSTALL_DIR   Override the default installation directory"
     echo "  OPENCODE_BRANCH        Branch to pull updates from (default: main)"
+    echo ""
+    echo "Warning:"
+    echo "  This updater overwrites files in place. If the installation directory"
+    echo "  is symlinked to a local clone, update the clone (git pull) instead of"
+    echo "  running this script."
     echo ""
     echo "Examples:"
     echo "  # Auto-detect and update"

@@ -130,24 +130,26 @@ Use any AI model (Claude, GPT, Gemini, local). No vendor lock-in.
 **One command:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/darrenhinde/OpenAgentsControl/main/install.sh | bash -s developer
+curl -fsSL https://raw.githubusercontent.com/apilot/OpenAgentsControl/main/install.sh | bash -s developer
 ```
 
 <sub>The installer will set up OpenCode CLI if you don't have it yet.</sub>
 
 **Or interactive:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/darrenhinde/OpenAgentsControl/main/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/apilot/OpenAgentsControl/main/install.sh -o install.sh
 bash install.sh
 ```
 
 ### Keep Updated
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/darrenhinde/OpenAgentsControl/main/update.sh | bash
+curl -fsSL https://raw.githubusercontent.com/apilot/OpenAgentsControl/main/update.sh | bash
 ```
 
 > Use `--install-dir PATH` if you installed to a custom location (e.g. `~/.config/opencode`).
+
+> If `~/.config/opencode` is managed by symlinks to a local clone (see [Global install from a local clone](docs/getting-started/global-install-from-clone.md)), do not run `update.sh` there: it writes files straight into the profile and overwrites the clone's files through the links — update the clone instead.
 
 ### Step 2: Start Building
 
